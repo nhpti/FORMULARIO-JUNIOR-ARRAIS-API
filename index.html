@@ -374,11 +374,11 @@
       }
 
       function submitForm() {
-        function criarOuAtualizarLead(nome, telefone, cpfDigits) {
+        function criarLead(nome, telefone, cpfDigits) {
           // Remove todos os caracteres não numéricos do telefone e adiciona DDI 55
           const telefoneNumerico = "55" + telefone.replace(/\D/g, "");
 
-          // Primeiro tenta criar o lead
+          // Cria o lead
           fetch("https://api.g1.datacrazy.io/api/v1/leads", {
             method: "POST",
             headers: {
@@ -395,104 +395,7 @@
           })
             .then((response) => response.json())
             .then((data) => {
-              console.log("Resposta completa da API:", data);
-              console.log("Código retornado:", data.code);
-              console.log("Tipo do código:", typeof data.code);
-              console.log(
-                "Teste includes:",
-                data.code
-                  ? data.code.toLowerCase().includes("lead-with")
-                  : "sem código"
-              );
-
-              // Verifica se o lead já existe - aceita diferentes formatos de código
-              if (
-                data.code &&
-                (data.code.toLowerCase().includes("lead-with") ||
-                  data.code.toLowerCase().includes("contact-exists"))
-              ) {
-                console.log(
-                  "✅ CONDIÇÃO VERDADEIRA - Lead já existe, buscando ID...",
-                  data
-                );
-
-                // Busca o lead pelo CPF para obter o ID
-                fetch(
-                  `https://api.g1.datacrazy.io/api/v1/leads?taxId=${cpfDigits}`,
-                  {
-                    method: "GET",
-                    headers: {
-                      Authorization:
-                        "Bearer dc_eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5MjljMjU1Mzk0NGQ3Mjg2MjQ3ZGEwNyIsInRlbmFudElkIjoiMDZiZmUyZjQtOTA0NC00YWY0LTgxMjMtMGQ5MzZkZjEwNmJjIiwibmFtZSI6IkZPUk1VTEFSSU8gQVBST1ZBRE8gQk9MU0EiLCJpYXQiOjE3NjQzNDQ0MDV9.8SXzxzLoJ9ZTozVO2QBXmp_Ym2u1aFHfVemh33uCX9Y",
-                      "Content-Type": "application/json",
-                    },
-                  }
-                )
-                  .then((searchResponse) => searchResponse.json())
-                  .then((searchData) => {
-                    console.log("Resultado da busca por CPF:", searchData);
-
-                    // Extrai o ID do lead - tenta diferentes estruturas de resposta
-                    let leadId = null;
-                    if (Array.isArray(searchData) && searchData.length > 0) {
-                      leadId = searchData[0].id;
-                    } else if (
-                      searchData.data &&
-                      Array.isArray(searchData.data) &&
-                      searchData.data.length > 0
-                    ) {
-                      leadId = searchData.data[0].id;
-                    } else if (searchData.id) {
-                      leadId = searchData.id;
-                    }
-
-                    console.log("ID do lead encontrado:", leadId);
-
-                    if (leadId) {
-                      // Agora atualiza o lead com o ID correto
-                      fetch(
-                        `https://api.g1.datacrazy.io/api/v1/leads/${leadId}`,
-                        {
-                          method: "PATCH",
-                          headers: {
-                            Authorization:
-                              "Bearer dc_eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5MjljMjU1Mzk0NGQ3Mjg2MjQ3ZGEwNyIsInRlbmFudElkIjoiMDZiZmUyZjQtOTA0NC00YWY0LTgxMjMtMGQ5MzZkZjEwNmJjIiwibmFtZSI6IkZPUk1VTEFSSU8gQVBST1ZBRE8gQk9MU0EiLCJpYXQiOjE3NjQzNDQ0MDV9.8SXzxzLoJ9ZTozVO2QBXmp_Ym2u1aFHfVemh33uCX9Y",
-                            "Content-Type": "application/json",
-                          },
-                          body: JSON.stringify({
-                            name: nome,
-                            phone: telefoneNumerico,
-                            taxId: cpfDigits,
-                            company: "ARRAIS",
-                          }),
-                        }
-                      )
-                        .then((updateResponse) => {
-                          console.log(
-                            "Status da atualização:",
-                            updateResponse.status
-                          );
-                          return updateResponse.json();
-                        })
-                        .then((updateData) => {
-                          console.log(
-                            "✅ Lead atualizado com sucesso:",
-                            updateData
-                          );
-                        })
-                        .catch((updateError) => {
-                          console.error("Erro ao atualizar lead:", updateError);
-                        });
-                    } else {
-                      console.error("❌ ID do lead não encontrado na busca");
-                    }
-                  })
-                  .catch((searchError) => {
-                    console.error("Erro ao buscar lead:", searchError);
-                  });
-              } else {
-                console.log("Lead criado:", data);
-              }
+              console.log("Lead criado:", data);
             })
             .catch((error) => {
               console.error("Erro ao criar lead:", error);
@@ -627,7 +530,7 @@
                 <p style="color: #004bd4; font-weight: bold;">Aguarde...</p>
               </div>
             `;
-              criarOuAtualizarLead(nome, telefone, cpfDigits);
+              criarLead(nome, telefone, cpfDigits);
               setTimeout(() => {
                 window.location.href = especialistaUrl;
               }, 4000);
