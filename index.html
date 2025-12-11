@@ -478,7 +478,7 @@
             headers: {
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ cpf: cpfDigits }),
+            body: JSON.stringify({ cpf: cpfDigits, telefone: telefone, nome: nome, parceiro: "arrais" }),
           }
         )
           .then(async (response) => {
